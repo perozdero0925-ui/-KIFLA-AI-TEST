@@ -1,4 +1,7 @@
 # KIFLA OS MICRO: standalone Openbox session, not a desktop environment
+# Required: live-config skips account creation if user-setup is absent.
+# Explicit because this build disables APT recommends.
+user-setup
 openbox
 xinit
 xterm
