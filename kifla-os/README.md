@@ -11,7 +11,7 @@ A minimal graphical live preview intended for older or resource-constrained comp
 - Debian 13 minimal live base
 - Openbox standalone window manager
 - Xorg core, libinput, VMware and VESA drivers
-- Sign in at the TTY; the user's shell profile starts X/Openbox on tty1
+- Debian Live creates its `user` account at boot and starts Openbox on tty1
 - tint2 panel, PCManFM file manager and xterm terminal
 - NetworkManager CLI (nmtui / nmcli) and WPA supplicant
 - Targeted Wi-Fi and AMD graphics firmware
@@ -33,12 +33,12 @@ A compact desktop with a normal login screen.
 
 ## Live login
 
-Debian Live creates its default account during boot. The test credentials are:
+Debian Live creates its default account during boot. The live session uses:
 
-- Username: user
-- Password: live
+- Username: `user`
+- Password: `live` (for `sudo` or any prompt that requests a password)
 
-Micro uses a normal TTY login before launching Openbox. Lite shows the LightDM greeter; sign in with the same credentials. Autologin is disabled to avoid starting the login before Debian Live has created the account.
+Both editions are configured for the Debian Live automatic session. Micro starts its Openbox session from tty1; Lite uses LightDM to start the LXQt desktop. The `user-setup` package is explicitly included in both editions because this build disables APT recommends, while `live-config` needs `user-setup` to create the account.
 
 Both editions use APT recommends disabled and are live-preview images. They do not include an installer yet.
 
