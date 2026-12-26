@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    name: Debian 13 KDE live ISO
+    name: Debian 13 LXQt lightweight live ISO
     runs-on: ubuntu-24.04
     timeout-minutes: 180
 
@@ -54,7 +54,7 @@ jobs:
                 --iso-application "KIFLA OS 0.1 Alpha" \
                 --iso-publisher "KIFLA OS Project" \
                 --iso-volume "KIFLA_OS_0_1" \
-                --apt-recommends true
+                --apt-recommends false
 
               lb build
               test -s live-image-amd64.hybrid.iso
