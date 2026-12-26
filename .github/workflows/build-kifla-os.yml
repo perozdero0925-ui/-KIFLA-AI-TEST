@@ -9,9 +9,6 @@ on:
       - ".github/workflows/build-kifla-os.yml"
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 concurrency:
   group: kifla-os-iso-${{ github.ref }}
   cancel-in-progress: true
@@ -21,6 +18,8 @@ jobs:
     name: Build KIFLA OS ${{ matrix.edition }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -54,7 +53,6 @@ jobs:
                   iso_name="KIFLA-OS-Micro-0.1-alpha-amd64.iso"
                   iso_application="KIFLA OS Micro 0.1 Alpha"
                   iso_volume="KIFLA_MICRO_0_1"
-                  installer_args=()
                   ;;
                 Lite)
                   package_list="/source/profiles/lite/package-lists/kifla-desktop.list.chroot"
@@ -62,7 +60,6 @@ jobs:
                   iso_name="KIFLA-OS-Lite-0.1-alpha-amd64.iso"
                   iso_application="KIFLA OS Lite 0.1 Alpha"
                   iso_volume="KIFLA_LITE_0_1"
-                  installer_args=()
                   ;;
                 *)
                   echo "Unknown KIFLA_VARIANT: $KIFLA_VARIANT" >&2
@@ -93,8 +90,7 @@ jobs:
                 --iso-publisher "KIFLA OS Project" \
                 --iso-volume "$iso_volume" \
                 --apt-recommends false \
-                --apt-indices false \
-                "${installer_args[@]}"
+                --apt-indices false
 
               lb build
               test -s live-image-amd64.hybrid.iso
@@ -104,7 +100,7 @@ jobs:
               ls -lh "$iso_name" "$iso_name.sha256"
             '
 
-      - name: Upload bootable ISO
+      - name: Upload ISO for release assembly
         uses: actions/upload-artifact@v4
         with:
           name: KIFLA-OS-${{ matrix.edition }}-0.1-alpha-amd64
@@ -113,3 +109,46 @@ jobs:
             dist/KIFLA-OS-${{ matrix.edition }}-0.1-alpha-amd64.iso.sha256
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    name: Publish direct ISO downloads
+    runs-on: ubuntu-24.04
+    needs: build
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download both ISO artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: KIFLA-OS-*-0.1-alpha-amd64
+          path: dist
+          merge-multiple: true
+
+      - name: Verify ISO files and checksums
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ls -lh dist/
+          test -s dist/KIFLA-OS-Micro-0.1-alpha-amd64.iso
+          test -s dist/KIFLA-OS-Lite-0.1-alpha-amd64.iso
+          cd dist
+          sha256sum -c KIFLA-OS-Micro-0.1-alpha-amd64.iso.sha256
+          sha256sum -c KIFLA-OS-Lite-0.1-alpha-amd64.iso.sha256
+
+      - name: Publish direct ISO files as a GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          tag="kifla-os-0.1-alpha-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" \
+            dist/KIFLA-OS-Micro-0.1-alpha-amd64.iso \
+            dist/KIFLA-OS-Micro-0.1-alpha-amd64.iso.sha256 \
+            dist/KIFLA-OS-Lite-0.1-alpha-amd64.iso \
+            dist/KIFLA-OS-Lite-0.1-alpha-amd64.iso.sha256 \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "KIFLA OS 0.1 Alpha — Build ${GITHUB_RUN_NUMBER}" \
+            --notes "Experimental Debian 13 live images. Micro uses Openbox; Lite uses LXQt. Verify each ISO with its accompanying SHA-256 file. These are preview images, not production releases." \
+            --prerelease
