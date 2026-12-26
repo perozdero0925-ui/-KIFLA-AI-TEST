@@ -1,0 +1,4 @@
+#!/bin/sh
+# Keep the graphical session minimal.
+tint2 &
+pcmanfm --desktop --profile=kifla &
