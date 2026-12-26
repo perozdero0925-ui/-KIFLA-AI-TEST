@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: [micro, lite]
+        edition: [Micro, Lite]
 
     steps:
       - name: Check out source
@@ -48,7 +48,7 @@ jobs:
               export DEBIAN_FRONTEND=noninteractive
 
               case "$KIFLA_VARIANT" in
-                micro)
+                Micro)
                   package_list="/source/config/package-lists/kifla-desktop.list.chroot"
                   includes="/source/config/includes.chroot"
                   iso_name="KIFLA-OS-Micro-0.1-alpha-amd64.iso"
@@ -56,7 +56,7 @@ jobs:
                   iso_volume="KIFLA_MICRO_0_1"
                   installer_args=()
                   ;;
-                lite)
+                Lite)
                   package_list="/source/profiles/lite/package-lists/kifla-desktop.list.chroot"
                   includes="/source/profiles/lite/includes.chroot"
                   iso_name="KIFLA-OS-Lite-0.1-alpha-amd64.iso"
@@ -77,7 +77,7 @@ jobs:
                 mtools dosfstools squashfs-tools \
                 debian-archive-keyring ca-certificates
 
-              work="/tmp/kifla-$KIFLA_VARIANT"
+              work="/tmp/kifla-${KIFLA_VARIANT,,}"
               mkdir -p "$work/config/package-lists"
               cp "$package_list" "$work/config/package-lists/kifla-desktop.list.chroot"
               cp -a "$includes" "$work/config/includes.chroot"
