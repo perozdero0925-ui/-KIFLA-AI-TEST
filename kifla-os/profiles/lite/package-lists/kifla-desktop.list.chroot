@@ -1,33 +1,33 @@
 # KIFLA OS Lite: compact graphical desktop
-# Required: live-config skips account creation if user-setup is absent.
 # Explicit because this build disables APT recommends.
 user-setup
 lxqt-core
+lxqt-themes
 openbox
 lightdm
 lightdm-gtk-greeter
 xserver-xorg
 dbus-x11
 fonts-dejavu-core
-
-# Lightweight network and sound
+adwaita-icon-theme
 network-manager
 network-manager-gnome
 pipewire-audio
 wireplumber
-
-# Basic desktop applications
 pcmanfm-qt
+gvfs-backends
+gvfs-fuse
+udisks2
 qterminal
 featherpad
 lxqt-archiver
 lxqt-powermanagement
-
-# Essential utilities
+pavucontrol-qt
+screengrab
+lximage-qt
+qps
 sudo
 ca-certificates
-
-# Targeted firmware
 firmware-iwlwifi
 firmware-realtek
 firmware-amd-graphics

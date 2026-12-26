@@ -1,5 +1,4 @@
 # KIFLA OS MICRO: standalone Openbox session, not a desktop environment
-# Required: live-config skips account creation if user-setup is absent.
 # Explicit because this build disables APT recommends.
 user-setup
 openbox
@@ -8,23 +7,16 @@ xterm
 tint2
 pcmanfm
 dbus-x11
-
-# Small X11 server stack: modesetting core + VM and fallback drivers
 xserver-xorg-core
 xserver-xorg-input-libinput
 xserver-xorg-video-vmware
 xserver-xorg-video-vesa
-
-# Networking: CLI tools (nmtui/nmcli) and Wi-Fi authentication
 network-manager
 wpasupplicant
-
-# Minimal base utilities
 sudo
 ca-certificates
 fonts-dejavu-core
-
-# Targeted firmware only
+adwaita-icon-theme
 firmware-iwlwifi
 firmware-realtek
 firmware-amd-graphics

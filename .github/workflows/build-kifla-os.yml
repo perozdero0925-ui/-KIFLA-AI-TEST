@@ -10,12 +10,12 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: kifla-os-iso-${{ github.ref }}
+  group: kifla-os-iso-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build KIFLA OS ${{ matrix.edition }}
+    name: Build KIFLA OS \${{ matrix.edition }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     permissions:
@@ -35,28 +35,26 @@ jobs:
       - name: Build Debian 13 live ISO
         shell: bash
         env:
-          KIFLA_VARIANT: ${{ matrix.edition }}
+          KIFLA_VARIANT: \${{ matrix.edition }}
         run: |
           set -Eeuo pipefail
-          docker run --rm --privileged \
-            --env KIFLA_VARIANT="${KIFLA_VARIANT}" \
-            --volume "${GITHUB_WORKSPACE}/kifla-os:/source:ro" \
-            --volume "${GITHUB_WORKSPACE}/dist:/dist" \
-            debian:trixie \
+          docker run --rm --privileged \\
+            --env KIFLA_VARIANT="\${KIFLA_VARIANT}" \\
+            --volume "\${GITHUB_WORKSPACE}/kifla-os:/source:ro" \\
+            --volume "\${GITHUB_WORKSPACE}/dist:/dist" \\
+            debian:trixie \\
             bash -Eeuo pipefail -c '
               export DEBIAN_FRONTEND=noninteractive
 
               case "$KIFLA_VARIANT" in
                 Micro)
                   package_list="/source/config/package-lists/kifla-desktop.list.chroot"
-                  includes="/source/config/includes.chroot"
                   iso_name="KIFLA-OS-Micro-0.1-alpha-amd64.iso"
                   iso_application="KIFLA OS Micro 0.1 Alpha"
                   iso_volume="KIFLA_MICRO_0_1"
                   ;;
                 Lite)
                   package_list="/source/profiles/lite/package-lists/kifla-desktop.list.chroot"
-                  includes="/source/profiles/lite/includes.chroot"
                   iso_name="KIFLA-OS-Lite-0.1-alpha-amd64.iso"
                   iso_application="KIFLA OS Lite 0.1 Alpha"
                   iso_volume="KIFLA_LITE_0_1"
@@ -68,63 +66,79 @@ jobs:
               esac
 
               apt-get update
-              apt-get install -y --no-install-recommends \
-                live-build debootstrap xorriso isolinux syslinux-common \
-                grub-pc-bin grub-efi-amd64-bin grub-efi-ia32-bin \
-                mtools dosfstools squashfs-tools \
-                debian-archive-keyring ca-certificates
+              apt-get install -y --no-install-recommends \\
+                live-build debootstrap xorriso isolinux syslinux-common \\
+                grub-pc-bin grub-efi-amd64-bin grub-efi-ia32-bin \\
+                mtools dosfstools squashfs-tools \\
+                debian-archive-keyring ca-certificates librsvg2-bin
 
-              work="/tmp/kifla-${KIFLA_VARIANT,,}"
+              work="/tmp/kifla-\${KIFLA_VARIANT,,}"
               mkdir -p "$work/config/package-lists"
               cp "$package_list" "$work/config/package-lists/kifla-desktop.list.chroot"
-              cp -a "$includes" "$work/config/includes.chroot"
+              bash /source/scripts/configure-desktop.sh "$KIFLA_VARIANT" "$work/config/includes.chroot"
 
               cd "$work"
-              lb config \
-                --distribution trixie \
-                --architectures amd64 \
-                --binary-images iso-hybrid \
-                --archive-areas "main contrib non-free non-free-firmware" \
-                --bootappend-live "boot=live components quiet username=user" \
-                --iso-application "$iso_application" \
-                --iso-publisher "KIFLA OS Project" \
-                --iso-volume "$iso_volume" \
-                --apt-recommends false \
+              lb config \\
+                --distribution trixie \\
+                --architectures amd64 \\
+                --binary-images iso-hybrid \\
+                --archive-areas "main contrib non-free non-free-firmware" \\
+                --bootappend-live "boot=live components quiet username=user" \\
+                --iso-application "$iso_application" \\
+                --iso-publisher "KIFLA OS Project" \\
+                --iso-volume "$iso_volume" \\
+                --apt-recommends false \\
                 --apt-indices false
 
               lb build
               test -s live-image-amd64.hybrid.iso
 
               # Verify the live account setup stack inside the built SquashFS.
-              # APT recommends are disabled, so user-setup must be explicit.
-              rootfs="/tmp/kifla-${KIFLA_VARIANT,,}-filesystem.squashfs"
-              status_file="/tmp/kifla-${KIFLA_VARIANT,,}-dpkg-status"
-              xorriso -osirrox on -indev live-image-amd64.hybrid.iso \
+              rootfs="/tmp/kifla-\${KIFLA_VARIANT,,}-filesystem.squashfs"
+              status_file="/tmp/kifla-\${KIFLA_VARIANT,,}-dpkg-status"
+              xorriso -osirrox on -indev live-image-amd64.hybrid.iso \\
                 -extract /live/filesystem.squashfs "$rootfs"
               unsquashfs -cat "$rootfs" var/lib/dpkg/status > "$status_file"
 
               assert_installed() {
                 local package="$1"
-                if ! sed -n "/^Package: ${package}$/,/^$/p" "$status_file" | grep -q "^Status: install ok installed$"; then
+                if ! sed -n "/^Package: \${package}$/,/^$/p" "$status_file" | grep -q "^Status: install ok installed$"; then
                   echo "Required package is missing from ISO: $package" >&2
                   exit 1
                 fi
               }
 
-              for package in live-boot live-config live-config-systemd user-setup; do
+              assert_file() {
+                local path="$1"
+                if ! unsquashfs -cat "$rootfs" "$path" >/dev/null 2>&1; then
+                  echo "Required KIFLA desktop file is missing from ISO: $path" >&2
+                  exit 1
+                fi
+              }
+
+              for package in live-boot live-config live-config-systemd user-setup adwaita-icon-theme; do
                 assert_installed "$package"
               done
 
+              assert_file usr/share/backgrounds/kifla-os/kifla-nebula.png
+              assert_file etc/skel/.config/openbox/rc.xml
+              assert_file etc/skel/.config/openbox/menu.xml
+
               case "$KIFLA_VARIANT" in
                 Micro)
-                  for package in openbox xinit xserver-xorg-core tint2 pcmanfm; do
+                  for package in openbox xinit xserver-xorg-core tint2 pcmanfm dbus-x11; do
                     assert_installed "$package"
                   done
+                  assert_file etc/skel/.config/tint2/kifla.tint2rc
+                  assert_file etc/skel/.config/pcmanfm/kifla/desktop-items-0.conf
                   ;;
                 Lite)
-                  for package in lxqt-core lxqt-session lightdm lightdm-gtk-greeter pcmanfm-qt; do
+                  for package in lxqt-core lxqt-themes lightdm lightdm-gtk-greeter pcmanfm-qt gvfs-backends gvfs-fuse udisks2 pavucontrol-qt screengrab lximage-qt qps; do
                     assert_installed "$package"
                   done
+                  assert_file usr/share/lxqt/themes/KIFLA/lxqt-panel.qss
+                  assert_file etc/lightdm/lightdm-gtk-greeter.conf
+                  assert_file usr/lib/kifla/set-wallpaper
                   ;;
               esac
 
@@ -137,10 +151,10 @@ jobs:
       - name: Upload ISO for release assembly
         uses: actions/upload-artifact@v4
         with:
-          name: KIFLA-OS-${{ matrix.edition }}-0.1-alpha-amd64
+          name: KIFLA-OS-\${{ matrix.edition }}-0.1-alpha-amd64
           path: |
-            dist/KIFLA-OS-${{ matrix.edition }}-0.1-alpha-amd64.iso
-            dist/KIFLA-OS-${{ matrix.edition }}-0.1-alpha-amd64.iso.sha256
+            dist/KIFLA-OS-\${{ matrix.edition }}-0.1-alpha-amd64.iso
+            dist/KIFLA-OS-\${{ matrix.edition }}-0.1-alpha-amd64.iso.sha256
           if-no-files-found: error
           retention-days: 14
 
@@ -172,17 +186,17 @@ jobs:
 
       - name: Publish direct ISO files as a GitHub prerelease
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         shell: bash
         run: |
           set -Eeuo pipefail
-          tag="kifla-os-0.1-alpha-build-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" \
-            dist/KIFLA-OS-Micro-0.1-alpha-amd64.iso \
-            dist/KIFLA-OS-Micro-0.1-alpha-amd64.iso.sha256 \
-            dist/KIFLA-OS-Lite-0.1-alpha-amd64.iso \
-            dist/KIFLA-OS-Lite-0.1-alpha-amd64.iso.sha256 \
-            --repo "${GITHUB_REPOSITORY}" \
-            --title "KIFLA OS 0.1 Alpha — Build ${GITHUB_RUN_NUMBER}" \
-            --notes "Debian 13 live images. Micro uses Openbox; Lite uses LXQt. Debian Live's default test account is user with password live. Change or remove the test password before production. Verify each ISO with its accompanying SHA-256 file." \
+          tag="kifla-os-0.1-alpha-build-\${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" \\
+            dist/KIFLA-OS-Micro-0.1-alpha-amd64.iso \\
+            dist/KIFLA-OS-Micro-0.1-alpha-amd64.iso.sha256 \\
+            dist/KIFLA-OS-Lite-0.1-alpha-amd64.iso \\
+            dist/KIFLA-OS-Lite-0.1-alpha-amd64.iso.sha256 \\
+            --repo "\${GITHUB_REPOSITORY}" \\
+            --title "KIFLA OS 0.1 Alpha — Build \${GITHUB_RUN_NUMBER}" \\
+            --notes "Debian 13 live images with original KIFLA branding, dark desktop styling and useful desktop tools. Micro uses Openbox and tint2; Lite uses LXQt with LightDM, removable-media support and utilities. Debian Live's default test account is user with password live. Change or remove the test password before production. Verify each ISO with its accompanying SHA-256 file." \\
             --prerelease
