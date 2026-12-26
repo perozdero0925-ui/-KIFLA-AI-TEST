@@ -11,19 +11,19 @@ A minimal graphical live preview intended for older or resource-constrained comp
 - Debian 13 minimal live base
 - Openbox standalone window manager
 - Xorg core, libinput, VMware and VESA drivers
-- xinit starts the session from tty1
+- Sign in at the TTY; the user's shell profile starts X/Openbox on tty1
 - tint2 panel, PCManFM file manager and xterm terminal
-- NetworkManager CLI (`nmtui` / `nmcli`) and WPA supplicant
+- NetworkManager CLI (nmtui / nmcli) and WPA supplicant
 - Targeted Wi-Fi and AMD graphics firmware
 - No display manager, desktop environment, audio stack, browser, office suite, media player, graphical settings suite or graphical installer
 
 ### KIFLA OS Lite
 
-A slightly larger but more familiar compact desktop.
+A compact desktop with a normal login screen.
 
 - Debian 13 minimal live base
 - LXQt Core desktop with Openbox
-- LightDM login manager
+- LightDM login manager and greeter
 - Xorg display stack
 - NetworkManager tray applet
 - PipeWire audio
@@ -31,17 +31,26 @@ A slightly larger but more familiar compact desktop.
 - Targeted Wi-Fi and AMD graphics firmware
 - No browser, office suite, media player or KDE/GNOME stack
 
-Both editions use APT recommends disabled and are live-preview images. They do not include an installer yet; an installable edition can be made separately after the live systems are tested.
+## Live login
+
+Debian Live creates its default account during boot. The test credentials are:
+
+- Username: user
+- Password: live
+
+Micro uses a normal TTY login before launching Openbox. Lite shows the LightDM greeter; sign in with the same credentials. Autologin is disabled to avoid starting the login before Debian Live has created the account.
+
+Both editions use APT recommends disabled and are live-preview images. They do not include an installer yet.
 
 ## Build and downloads
 
-GitHub Actions builds both editions in parallel whenever files under `kifla-os/` or the workflow change on `main`.
+GitHub Actions builds both editions in parallel whenever files under kifla-os/ or the workflow change on main.
 
 Artifacts:
-- `KIFLA-OS-Micro-0.1-alpha-amd64` — `KIFLA-OS-Micro-0.1-alpha-amd64.iso`
-- `KIFLA-OS-Lite-0.1-alpha-amd64` — `KIFLA-OS-Lite-0.1-alpha-amd64.iso`
+- KIFLA-OS-Micro-0.1-alpha-amd64 — KIFLA-OS-Micro-0.1-alpha-amd64.iso
+- KIFLA-OS-Lite-0.1-alpha-amd64 — KIFLA-OS-Lite-0.1-alpha-amd64.iso
 
-Each artifact also contains a SHA-256 checksum file. Artifacts are temporary CI downloads and are retained for 14 days.
+Each artifact also contains a SHA-256 checksum file. GitHub Actions artifacts are temporary and retained for 14 days; prereleases contain direct ISO assets.
 
 ## VirtualBox test settings
 
@@ -63,4 +72,4 @@ Boot each ISO as a live system first. Test display, network, file manager, termi
 
 ## Licensing
 
-Original KIFLA OS project files in this repository are provided under the MIT License. This does not relicense Debian, Linux, LXQt, Openbox, Xorg, or third-party components; each remains under its respective upstream license and trademark policy.
+Original KIFLA OS project files in this repository are provided under the MIT License. This does not relicense Debian, Linux, LXQt, Openbox, Xorg, or third-party components; each remains under its respective upstream license.
