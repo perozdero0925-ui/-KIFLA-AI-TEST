@@ -1,0 +1,3 @@
+#!/bin/sh
+# Lightweight Openbox session used as LXQt's fallback window manager.
+tint2 &
