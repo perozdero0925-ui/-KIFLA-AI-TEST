@@ -1,12 +1,12 @@
 #!/bin/bash
 set -Eeuo pipefail
 
-variant="\${1:?Usage: configure-desktop.sh Micro|Lite DESTINATION}"
-dest="\${2:?Destination include tree is required}"
-script_dir="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
-source_dir="$(cd -- "\${script_dir}/.." && pwd)"
-wallpaper_dir="\${dest}/usr/share/backgrounds/kifla-os"
-wallpaper="\${wallpaper_dir}/kifla-nebula.png"
+variant="${1:?Usage: configure-desktop.sh Micro|Lite DESTINATION}"
+dest="${2:?Destination include tree is required}"
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source_dir="$(cd -- "${script_dir}/.." && pwd)"
+wallpaper_dir="${dest}/usr/share/backgrounds/kifla-os"
+wallpaper="${wallpaper_dir}/kifla-nebula.png"
 
 case "$variant" in
   Micro|Lite) ;;
@@ -15,13 +15,13 @@ esac
 
 put() {
   local rel="$1" mode="$2"
-  mkdir -p "$(dirname -- "\${dest}/\${rel}")"
-  cat > "\${dest}/\${rel}"
-  chmod "$mode" "\${dest}/\${rel}"
+  mkdir -p "$(dirname -- "${dest}/${rel}")"
+  cat > "${dest}/${rel}"
+  chmod "$mode" "${dest}/${rel}"
 }
 
-install -D -m 0644 "\${source_dir}/branding/kifla-nebula.svg" "\${wallpaper_dir}/kifla-nebula.svg"
-rsvg-convert --width=1920 --height=1080 "\${wallpaper_dir}/kifla-nebula.svg" > "$wallpaper"
+install -D -m 0644 "${source_dir}/branding/kifla-nebula.svg" "${wallpaper_dir}/kifla-nebula.svg"
+rsvg-convert --width=1920 --height=1080 "${wallpaper_dir}/kifla-nebula.svg" > "$wallpaper"
 test -s "$wallpaper"
 
 put usr/share/themes/KIFLA/openbox-3/themerc 0644 <<'EOF'
@@ -374,7 +374,7 @@ wallpaper="/usr/share/backgrounds/kifla-os/kifla-nebula.png"
 attempt=0
 [ -r "$wallpaper" ] || exit 0
 while [ "$attempt" -lt 20 ]; do
-    if pgrep -u "\${USER:-user}" -x pcmanfm-qt >/dev/null 2>&1; then
+    if pgrep -u "${USER:-user}" -x pcmanfm-qt >/dev/null 2>&1; then
         pcmanfm-qt --profile=lxqt --set-wallpaper="$wallpaper" --wallpaper-mode=zoom
         exit 0
     fi
