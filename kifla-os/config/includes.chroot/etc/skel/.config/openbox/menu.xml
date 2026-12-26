@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+  <menu id="root-menu" label="KIFLA OS Micro">
+    <item label="Terminal">
+      <action name="Execute"><command>xterm</command></action>
+    </item>
+    <item label="File manager">
+      <action name="Execute"><command>pcmanfm</command></action>
+    </item>
+    <separator/>
+    <item label="Restart Openbox">
+      <action name="Restart"/>
+    </item>
+    <item label="Log out">
+      <action name="Exit"/>
+    </item>
+  </menu>
+</openbox_menu>
