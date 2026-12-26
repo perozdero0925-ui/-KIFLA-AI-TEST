@@ -1,0 +1,12 @@
+/auto
+/.build
+/chroot
+/config.binary
+/config.bootloaders
+/config
+/cache
+/chroot*
+/binary*
+/build*
+/live-image-*.iso
+/KIFLA-OS-*.iso
