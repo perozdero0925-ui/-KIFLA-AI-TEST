@@ -1,3 +1,2 @@
-# KIFLA MOBILE TEST releases
 
-Download the Android APK from the latest GitHub Release.
+KIFLA-OS TEST REPLACEMNT FOR kifla-ai.pages.dev
