@@ -1,25 +1,27 @@
-# KIFLA OS lightweight desktop: LXQt core + Openbox (no KDE/Plasma)
-lxqt-core
+# KIFLA OS MICRO: standalone Openbox session, not a desktop environment
 openbox
-lightdm
-lightdm-gtk-greeter
-xserver-xorg
+xinit
+xterm
+tint2
+pcmanfm
 dbus-x11
-fonts-dejavu-core
 
-# Lightweight network and audio
+# Small X11 server stack: modesetting core + VM and fallback drivers
+xserver-xorg-core
+xserver-xorg-input-libinput
+xserver-xorg-video-vmware
+xserver-xorg-video-vesa
+
+# Networking: CLI tools (nmtui/nmcli) and Wi-Fi authentication
 network-manager
-nm-tray
-pipewire-audio
-wireplumber
+wpasupplicant
 
-# Small essentials only
-featherpad
-lxqt-powermanagement
+# Minimal base utilities
 sudo
 ca-certificates
+fonts-dejavu-core
 
-# Targeted firmware for common devices; avoid the all-firmware metapackages
+# Targeted firmware only
 firmware-iwlwifi
 firmware-realtek
 firmware-amd-graphics
