@@ -105,7 +105,7 @@ jobs:
 
               assert_installed() {
                 local package="$1"
-                if ! awk -v wanted="$package" 'BEGIN { RS=""; FS="\n" } { name=0; installed=0; for (i=1; i<=NF; i++) { if ($i == "Package: " wanted) name=1; if ($i == "Status: install ok installed") installed=1 } if (name && installed) found=1 } END { exit !found }' "$status_file"; then
+                if ! sed -n "/^Package: ${package}$/,/^$/p" "$status_file" | grep -q "^Status: install ok installed$"; then
                   echo "Required package is missing from ISO: $package" >&2
                   exit 1
                 fi
