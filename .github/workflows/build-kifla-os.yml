@@ -94,6 +94,40 @@ jobs:
 
               lb build
               test -s live-image-amd64.hybrid.iso
+
+              # Verify the live account setup stack inside the built SquashFS.
+              # APT recommends are disabled, so user-setup must be explicit.
+              rootfs="/tmp/kifla-${KIFLA_VARIANT,,}-filesystem.squashfs"
+              status_file="/tmp/kifla-${KIFLA_VARIANT,,}-dpkg-status"
+              xorriso -osirrox on -indev live-image-amd64.hybrid.iso \
+                -extract /live/filesystem.squashfs "$rootfs"
+              unsquashfs -cat "$rootfs" var/lib/dpkg/status > "$status_file"
+
+              assert_installed() {
+                local package="$1"
+                if ! awk -v wanted="$package" 'BEGIN { RS=""; FS="\n" } { name=0; installed=0; for (i=1; i<=NF; i++) { if ($i == "Package: " wanted) name=1; if ($i == "Status: install ok installed") installed=1 } if (name && installed) found=1 } END { exit !found }' "$status_file"; then
+                  echo "Required package is missing from ISO: $package" >&2
+                  exit 1
+                fi
+              }
+
+              for package in live-boot live-config live-config-systemd user-setup; do
+                assert_installed "$package"
+              done
+
+              case "$KIFLA_VARIANT" in
+                Micro)
+                  for package in openbox xinit xserver-xorg-core tint2 pcmanfm; do
+                    assert_installed "$package"
+                  done
+                  ;;
+                Lite)
+                  for package in lxqt-core lxqt-session lightdm lightdm-gtk-greeter pcmanfm-qt; do
+                    assert_installed "$package"
+                  done
+                  ;;
+              esac
+
               install -m 0644 live-image-amd64.hybrid.iso "/dist/$iso_name"
               cd /dist
               sha256sum "$iso_name" > "$iso_name.sha256"
