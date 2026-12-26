@@ -1,0 +1,35 @@
+# Desktop environment
+kde-standard
+sddm
+plasma-nm
+plasma-pa
+
+# Networking and audio
+network-manager
+pipewire-audio
+wireplumber
+
+# Everyday applications
+firefox-esr
+dolphin
+konsole
+kate
+ark
+gwenview
+vlc
+partitionmanager
+
+# Utilities
+sudo
+curl
+wget
+git
+nano
+less
+
+# Firmware for common laptop and desktop hardware
+firmware-linux
+firmware-linux-nonfree
+firmware-iwlwifi
+firmware-amd-graphics
+firmware-realtek
