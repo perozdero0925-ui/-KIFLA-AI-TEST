@@ -1,0 +1,30 @@
+# KIFLA OS Lite: compact graphical desktop
+lxqt-core
+openbox
+lightdm
+lightdm-gtk-greeter
+xserver-xorg
+dbus-x11
+fonts-dejavu-core
+
+# Lightweight network and sound
+network-manager
+network-manager-gnome
+pipewire-audio
+wireplumber
+
+# Basic desktop applications
+pcmanfm-qt
+qterminal
+featherpad
+lxqt-archiver
+lxqt-powermanagement
+
+# Essential utilities
+sudo
+ca-certificates
+
+# Targeted firmware
+firmware-iwlwifi
+firmware-realtek
+firmware-amd-graphics
