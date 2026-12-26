@@ -1,51 +1,66 @@
-# KIFLA OS Micro 0.1 Alpha
+# KIFLA OS 0.1 Alpha
 
-An experimental, ultra-light amd64 Debian 13 (Trixie)-based live operating system, built automatically by GitHub Actions.
+KIFLA OS is an experimental, open-source family of lightweight Debian 13 (Trixie) live images for 64-bit PCs.
 
-## Micro profile
+## Two editions, one base
 
-This build deliberately avoids a full desktop environment and display manager.
+### KIFLA OS Micro
 
-- Debian 13 Trixie minimal live base
+A minimal graphical live preview intended for older or resource-constrained computers.
+
+- Debian 13 minimal live base
 - Openbox standalone window manager
-- Xorg core + libinput, VMware and VESA display drivers
-- xinit starts the graphical session after lightweight TTY auto-login
+- Xorg core, libinput, VMware and VESA drivers
+- xinit starts the session from tty1
 - tint2 panel, PCManFM file manager and xterm terminal
-- NetworkManager CLI: `nmtui` and `nmcli`; wpa_supplicant for Wi-Fi
-- Targeted Wi-Fi and AMD graphics firmware only
-- No LXQt, KDE, GNOME, LightDM, PipeWire, browser, office suite, media player, graphical settings suite or graphical installer
-- No APT recommended packages
-- BIOS/UEFI hybrid live ISO
+- NetworkManager CLI (`nmtui` / `nmcli`) and WPA supplicant
+- Targeted Wi-Fi and AMD graphics firmware
+- No display manager, desktop environment, audio stack, browser, office suite, media player, graphical settings suite or graphical installer
 
-The live session auto-starts Openbox on tty1. Right-click the desktop for the application menu. Use the terminal for network setup with `nmtui` or `nmcli`. Audio services and larger applications can be added later if testing shows they are needed.
+### KIFLA OS Lite
 
-This is a live-preview image, not yet an installable release. A separate installer edition can be made later so the minimal image does not carry installer payload.
+A slightly larger but more familiar compact desktop.
 
-Memory and ISO-size goals are not benchmarks. We will measure actual idle RAM, image size and hardware compatibility after the first successful build and VM boot.
+- Debian 13 minimal live base
+- LXQt Core desktop with Openbox
+- LightDM login manager
+- Xorg display stack
+- NetworkManager tray applet
+- PipeWire audio
+- PCManFM-Qt, QTerminal, FeatherPad and LXQt utilities
+- Targeted Wi-Fi and AMD graphics firmware
+- No browser, office suite, media player or KDE/GNOME stack
 
-## Build
+Both editions use APT recommends disabled and are live-preview images. They do not include an installer yet; an installable edition can be made separately after the live systems are tested.
 
-The workflow at `.github/workflows/build-kifla-os.yml` builds the image on GitHub-hosted infrastructure whenever files under `kifla-os/` change on `main`.
+## Build and downloads
 
-The artifact is named `KIFLA-OS-Micro-0.1-alpha-amd64` and contains:
+GitHub Actions builds both editions in parallel whenever files under `kifla-os/` or the workflow change on `main`.
 
-`KIFLA-OS-Micro-0.1-alpha-amd64.iso`
+Artifacts:
+- `KIFLA-OS-Micro-0.1-alpha-amd64` — `KIFLA-OS-Micro-0.1-alpha-amd64.iso`
+- `KIFLA-OS-Lite-0.1-alpha-amd64` — `KIFLA-OS-Lite-0.1-alpha-amd64.iso`
+
+Each artifact also contains a SHA-256 checksum file. Artifacts are temporary CI downloads and are retained for 14 days.
 
 ## VirtualBox test settings
 
-- Type: Linux
-- Version: Debian (64-bit)
-- RAM: 1024 MB recommended; try 768 MB as a lower-bound experiment
-- CPUs: 1
-- Disk: 12 GB dynamically allocated (live preview does not require installation)
-- Firmware: BIOS first; test EFI separately
-- Network: NAT
-- Graphics controller: VMSVGA
-- Video memory: 32 MB
-- 3D acceleration: off
+### Micro
+- Debian (64-bit), 1 CPU
+- 768 MB to 1 GB RAM
+- 12 GB dynamically allocated disk
+- VMSVGA, 32 MB video memory, 3D acceleration off
+- NAT networking
 
-Boot the ISO and check that the desktop starts, then test the terminal, file manager and network tools. Use a disposable VM. This alpha is experimental and not intended for production systems.
+### Lite
+- Debian (64-bit), 1 CPU
+- 1.5 GB to 2 GB RAM
+- 16 GB dynamically allocated disk
+- VMSVGA, 64 MB video memory, 3D acceleration off
+- NAT networking
+
+Boot each ISO as a live system first. Test display, network, file manager, terminal, audio (Lite only) and shutdown. Memory and ISO-size goals are not benchmarks; measure them after successful boot. Use disposable virtual disks. These alpha images are experimental and not intended for production systems.
 
 ## Licensing
 
-The distribution is based on Debian and includes packages under their respective licenses. Debian trademark and redistribution guidelines apply. Original KIFLA OS build scripts and configuration are under the MIT License. This does not relicense Debian, Linux, Openbox, Xorg, or third-party components.
+Original KIFLA OS project files in this repository are provided under the MIT License. This does not relicense Debian, Linux, LXQt, Openbox, Xorg, or third-party components; each remains under its respective upstream license and trademark policy.
