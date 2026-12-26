@@ -4,6 +4,9 @@ sddm
 plasma-nm
 plasma-pa
 
+# Debian live installer launcher (installer payload enabled by lb config)
+debian-installer-launcher
+
 # Networking and audio
 network-manager
 pipewire-audio
