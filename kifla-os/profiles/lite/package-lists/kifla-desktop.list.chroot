@@ -1,4 +1,7 @@
 # KIFLA OS Lite: compact graphical desktop
+# Required: live-config skips account creation if user-setup is absent.
+# Explicit because this build disables APT recommends.
+user-setup
 lxqt-core
 openbox
 lightdm
