@@ -1,38 +1,25 @@
-# Desktop environment
-kde-standard
-sddm
-plasma-nm
-plasma-pa
+# KIFLA OS lightweight desktop: LXQt core + Openbox (no KDE/Plasma)
+lxqt-core
+openbox
+lightdm
+lightdm-gtk-greeter
+xserver-xorg
+dbus-x11
+fonts-dejavu-core
 
-# Debian live installer launcher (installer payload enabled by lb config)
-debian-installer-launcher
-
-# Networking and audio
+# Lightweight network and audio
 network-manager
+nm-tray
 pipewire-audio
 wireplumber
 
-# Everyday applications
-firefox-esr
-dolphin
-konsole
-kate
-ark
-gwenview
-vlc
-partitionmanager
-
-# Utilities
+# Small essentials only
+featherpad
+lxqt-powermanagement
 sudo
-curl
-wget
-git
-nano
-less
+ca-certificates
 
-# Firmware for common laptop and desktop hardware
-firmware-linux
-firmware-linux-nonfree
+# Targeted firmware for common devices; avoid the all-firmware metapackages
 firmware-iwlwifi
-firmware-amd-graphics
 firmware-realtek
+firmware-amd-graphics
