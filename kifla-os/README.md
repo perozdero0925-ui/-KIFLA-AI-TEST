@@ -1,48 +1,51 @@
-# KIFLA OS 0.1 Alpha
+# KIFLA OS Micro 0.1 Alpha
 
-An experimental, lightweight amd64 Debian 13 (Trixie)-based live operating system, built automatically by GitHub Actions.
+An experimental, ultra-light amd64 Debian 13 (Trixie)-based live operating system, built automatically by GitHub Actions.
 
-## Lightweight design
+## Micro profile
 
-- Debian 13 Trixie (minimal base)
-- LXQt core desktop with Openbox window manager
-- LightDM login manager
-- X11 for broad, low-overhead compatibility in this first prototype
-- NetworkManager with the small Qt nm-tray applet
-- PipeWire audio
-- FeatherPad text editor and LXQt power management
-- Targeted Wi-Fi and graphics firmware only
-- No KDE Plasma, GNOME, office suite, preinstalled browser, media suite, or development toolchain
-- Debian live installer integration
-- BIOS/UEFI hybrid ISO target
-- APT recommends disabled to reduce installed packages
+This build deliberately avoids a full desktop environment and display manager.
 
-The intent is a small, responsive base that can run on older computers. Web browsers and larger applications can be installed later by the user. Memory and disk targets are design goals, not verified benchmarks until the ISO is built and tested.
+- Debian 13 Trixie minimal live base
+- Openbox standalone window manager
+- Xorg core + libinput, VMware and VESA display drivers
+- xinit starts the graphical session after lightweight TTY auto-login
+- tint2 panel, PCManFM file manager and xterm terminal
+- NetworkManager CLI: `nmtui` and `nmcli`; wpa_supplicant for Wi-Fi
+- Targeted Wi-Fi and AMD graphics firmware only
+- No LXQt, KDE, GNOME, LightDM, PipeWire, browser, office suite, media player, graphical settings suite or graphical installer
+- No APT recommended packages
+- BIOS/UEFI hybrid live ISO
+
+The live session auto-starts Openbox on tty1. Right-click the desktop for the application menu. Use the terminal for network setup with `nmtui` or `nmcli`. Audio services and larger applications can be added later if testing shows they are needed.
+
+This is a live-preview image, not yet an installable release. A separate installer edition can be made later so the minimal image does not carry installer payload.
+
+Memory and ISO-size goals are not benchmarks. We will measure actual idle RAM, image size and hardware compatibility after the first successful build and VM boot.
 
 ## Build
 
 The workflow at `.github/workflows/build-kifla-os.yml` builds the image on GitHub-hosted infrastructure whenever files under `kifla-os/` change on `main`.
 
-The resulting artifact is named `KIFLA-OS-0.1-alpha-amd64` and contains:
+The artifact is named `KIFLA-OS-Micro-0.1-alpha-amd64` and contains:
 
-`KIFLA-OS-0.1-alpha-amd64.iso`
+`KIFLA-OS-Micro-0.1-alpha-amd64.iso`
 
 ## VirtualBox test settings
 
-For a lightweight compatibility test on a host with limited memory:
-
 - Type: Linux
 - Version: Debian (64-bit)
-- RAM: 1536 MB (use 2048 MB if the installer or live session needs it)
+- RAM: 1024 MB recommended; try 768 MB as a lower-bound experiment
 - CPUs: 1
-- Disk: 20 GB dynamically allocated
+- Disk: 12 GB dynamically allocated (live preview does not require installation)
 - Firmware: BIOS first; test EFI separately
 - Network: NAT
-- Video memory: 64 MB
-- 3D acceleration: off initially
+- Graphics controller: VMSVGA
+- Video memory: 32 MB
+- 3D acceleration: off
 
-Boot the ISO and try the live desktop first. Test networking, display, audio and shutdown before attempting installation. Use a disposable VM disk; this alpha is not intended for production systems.
+Boot the ISO and check that the desktop starts, then test the terminal, file manager and network tools. Use a disposable VM. This alpha is experimental and not intended for production systems.
 
 ## Licensing
 
-The distribution is based on Debian and includes packages under their respective licenses. Debian trademark and redistribution guidelines apply. This repository's original build scripts and configuration are provided under the MIT License. This does not relicense Debian, Linux, LXQt, Openbox, or third-party components.
+The distribution is based on Debian and includes packages under their respective licenses. Debian trademark and redistribution guidelines apply. Original KIFLA OS build scripts and configuration are under the MIT License. This does not relicense Debian, Linux, Openbox, Xorg, or third-party components.
