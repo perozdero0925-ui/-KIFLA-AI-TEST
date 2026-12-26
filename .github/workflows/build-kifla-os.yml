@@ -1,0 +1,73 @@
+name: Build KIFLA OS ISO
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "kifla-os/**"
+      - ".github/workflows/build-kifla-os.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kifla-os-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Debian 13 KDE live ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build KIFLA OS in Debian Trixie
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          docker run --rm --privileged \
+            --volume "${GITHUB_WORKSPACE}/kifla-os:/build" \
+            --workdir /build \
+            debian:trixie \
+            bash -Eeuo pipefail -c '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                live-build debootstrap xorriso isolinux syslinux-common \
+                grub-pc-bin grub-efi-amd64-bin grub-efi-ia32-bin \
+                mtools dosfstools squashfs-tools \
+                debian-archive-keyring ca-certificates
+
+              lb config \
+                --distribution trixie \
+                --architectures amd64 \
+                --binary-images iso-hybrid \
+                --archive-areas "main contrib non-free non-free-firmware" \
+                --debian-installer live \
+                --debian-installer-gui true \
+                --bootappend-live "boot=live components quiet" \
+                --iso-application "KIFLA OS 0.1 Alpha" \
+                --iso-publisher "KIFLA OS Project" \
+                --iso-volume "KIFLA_OS_0_1" \
+                --apt-recommends true
+
+              lb build
+              test -s live-image-amd64.hybrid.iso
+              mv live-image-amd64.hybrid.iso KIFLA-OS-0.1-alpha-amd64.iso
+              sha256sum KIFLA-OS-0.1-alpha-amd64.iso > KIFLA-OS-0.1-alpha-amd64.iso.sha256
+            '
+
+      - name: Upload bootable ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: KIFLA-OS-0.1-alpha-amd64
+          path: |
+            kifla-os/KIFLA-OS-0.1-alpha-amd64.iso
+            kifla-os/KIFLA-OS-0.1-alpha-amd64.iso.sha256
+          if-no-files-found: error
+          retention-days: 14
