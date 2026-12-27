@@ -61,6 +61,7 @@ jobs:
           ISOHDPFX_BIN="$(find /usr/lib -type f -name isohdpfx.bin -print -quit)"
           test -n "$ISOHDPFX_BIN"
           echo "Using isohybrid MBR: $ISOHDPFX_BIN"
+          echo "ISOHDPFX_BIN=$ISOHDPFX_BIN" >> "$GITHUB_ENV"
           df -h /
 
       - name: Download and verify official Debian 13.8 LXDE base ISO
