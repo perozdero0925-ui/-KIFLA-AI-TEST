@@ -1,0 +1,152 @@
+name: Build KIFLA OS 1.0
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "KIFLA-OS-1.0-Source.zip"
+      - ".github/workflows/build-kifla-os-1.0.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kifla-os-1-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and publish KIFLA OS 1.0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/powershell || true
+          df -h /
+
+      - name: Extract KIFLA OS 1.0 source
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test -s KIFLA-OS-1.0-Source.zip
+          mkdir -p source
+          unzip -q KIFLA-OS-1.0-Source.zip -d source
+          test -d source/KIFLA-OS-Source/rootfs
+          test -x source/KIFLA-OS-Source/scripts/remaster-live.sh || chmod +x source/KIFLA-OS-Source/scripts/remaster-live.sh
+          find source/KIFLA-OS-Source -maxdepth 2 -type f | sort
+          echo "SOURCE_DIR=$GITHUB_WORKSPACE/source/KIFLA-OS-Source" >> "$GITHUB_ENV"
+
+      - name: Run source tests and syntax checks
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cd "$SOURCE_DIR"
+          bash -n scripts/remaster-live.sh scripts/apply-rootfs.sh scripts/prune-rootfs.sh
+          python3 -m unittest discover -s tests -v
+
+      - name: Install ISO remastering tools
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xorriso squashfs-tools syslinux-common python3 coreutils curl ca-certificates
+          test -f /usr/lib/ISOLINUX/isohdpfx.bin
+          df -h /
+
+      - name: Download and verify official Debian 13.8 LXDE base ISO
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          base="/tmp/debian-live-13.8.0-amd64-lxde.iso"
+          url="https://cdimage.debian.org/cdimage/release/13.8.0-live/amd64/iso-hybrid/debian-live-13.8.0-amd64-lxde.iso"
+          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 "$url" --output "$base"
+          echo "5a46469506fcda6e992585fccf40383f25719f6a9d89264338d5e48f80bdf1b5  $base" | sha256sum --check -
+          df -h /
+
+      - name: Remaster KIFLA OS 1.0
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dist
+          sudo cp /etc/resolv.conf /tmp/kifla-resolv.conf
+          sudo env PRUNE_PACKAGES=1 WORK_DIR=/tmp/kifla-os-1.0-work \
+            bash "$SOURCE_DIR/scripts/remaster-live.sh" \
+            /tmp/debian-live-13.8.0-amd64-lxde.iso \
+            "$GITHUB_WORKSPACE/dist/KIFLA-OS-1.0-amd64.iso"
+          test -s dist/KIFLA-OS-1.0-amd64.iso
+          sha256sum dist/KIFLA-OS-1.0-amd64.iso | tee dist/KIFLA-OS-1.0-amd64.iso.sha256
+          ls -lh dist/KIFLA-OS-1.0-amd64.iso*
+          df -h /
+
+      - name: Verify generated ISO structure
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          xorriso -indev dist/KIFLA-OS-1.0-amd64.iso -find / -name 'filesystem.squashfs' -print 2>&1 | grep -q 'filesystem.squashfs'
+          xorriso -indev dist/KIFLA-OS-1.0-amd64.iso -find / -name 'vmlinuz*' -print 2>&1 | grep -q 'vmlinuz'
+          xorriso -indev dist/KIFLA-OS-1.0-amd64.iso -find / -name 'initrd*' -print 2>&1 | grep -q 'initrd'
+          xorriso -indev dist/KIFLA-OS-1.0-amd64.iso -find / -name 'grub.cfg' -print 2>&1 | grep -q 'grub.cfg'
+          xorriso -indev dist/KIFLA-OS-1.0-amd64.iso -find / -name 'isolinux.bin' -print 2>&1 | grep -q 'isolinux.bin'
+          echo "ISO contains live filesystem, kernel, initrd and BIOS/UEFI boot menus."
+
+      - name: Prepare split release assets and reassembly helper
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          split --bytes=1800M --numeric-suffixes=1 --suffix-length=2 \
+            dist/KIFLA-OS-1.0-amd64.iso dist/KIFLA-OS-1.0-amd64.iso.part-
+          cat > dist/Reassemble-KIFLA-OS.py <<'PY'
+          from pathlib import Path
+          import hashlib
+          parts = sorted(Path(".").glob("KIFLA-OS-1.0-amd64.iso.part-*"))
+          if not parts:
+              raise SystemExit("No ISO parts found. Download every .part-* file into this folder.")
+          output = Path("KIFLA-OS-1.0-amd64.iso")
+          h = hashlib.sha256()
+          with output.open("wb") as out:
+              for part in parts:
+                  print(f"Joining {part.name}...")
+                  with part.open("rb") as src:
+                      while chunk := src.read(8 * 1024 * 1024):
+                          out.write(chunk)
+                          h.update(chunk)
+          expected = Path("KIFLA-OS-1.0-amd64.iso.sha256").read_text().split()[0]
+          actual = h.hexdigest()
+          if actual != expected:
+              output.unlink(missing_ok=True)
+              raise SystemExit(f"SHA-256 mismatch: expected {expected}, got {actual}")
+          print(f"Verified {output} ({output.stat().st_size:,} bytes), SHA-256 {actual}")
+          PY
+          cat > dist/README.txt <<'TXT'
+          KIFLA OS 1.0 — ISO assembly
+          1. Download every KIFLA-OS-1.0-amd64.iso.part-* file and the .sha256 file.
+          2. Put all downloaded files in one folder.
+          3. Run: python Reassemble-KIFLA-OS.py
+          4. The script joins all parts and verifies the final SHA-256.
+          TXT
+          ls -lh dist/
+
+      - name: Publish KIFLA OS 1.0 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          tag="kifla-os-1.0-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" \
+            dist/KIFLA-OS-1.0-amd64.iso.part-* \
+            dist/KIFLA-OS-1.0-amd64.iso.sha256 \
+            dist/Reassemble-KIFLA-OS.py \
+            dist/README.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "KIFLA OS 1.0 — Build ${GITHUB_RUN_NUMBER}" \
+            --notes "KIFLA OS 1.0 built from the committed source ZIP using the checksum-verified official Debian 13.8 LXDE live image. Download every .iso.part-* asset plus the SHA-256 file, place them in one folder, and run Reassemble-KIFLA-OS.py. The script verifies the assembled ISO checksum. Test the live session before installing to a disk." \
+            --prerelease
