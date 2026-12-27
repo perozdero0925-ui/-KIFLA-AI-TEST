@@ -142,7 +142,11 @@ jobs:
                   assert_file etc/skel/.config/pcmanfm/kifla/desktop-items-0.conf
                   assert_file etc/default/zramswap
                   assert_file usr/lib/systemd/system/zramswap.service
-                  assert_file etc/systemd/system/multi-user.target.wants/zramswap.service
+                  # This entry is a symlink; unsquashfs -cat cannot read symlink targets.
+                  if ! unsquashfs -ll "$rootfs" etc/systemd/system/multi-user.target.wants/zramswap.service | grep -Fq -- "-> /usr/lib/systemd/system/zramswap.service"; then
+                    echo "Required zram service symlink is missing or incorrect" >&2
+                    exit 1
+                  fi
                   ;;
                 Lite)
                   for package in lxqt-core lxqt-themes lightdm lightdm-gtk-greeter pcmanfm-qt gvfs-backends gvfs-fuse udisks2 pavucontrol-qt screengrab lximage-qt qps firefox-esr thunderbird libreoffice-writer libreoffice-calc libreoffice-impress vlc evince blueman cups system-config-printer simple-scan gparted synaptic calamares calamares-settings-debian; do
