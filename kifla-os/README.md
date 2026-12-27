@@ -1,84 +1,32 @@
-# KIFLA OS 0.2 Alpha
+# KIFLA OS 0.3 Alpha
 
-KIFLA OS is an experimental desktop operating system built on Debian GNU/Linux 13 (Trixie) for 64-bit PCs. The project keeps a lightweight edition for older machines and adds a full everyday desktop edition.
+Experimental Debian GNU/Linux 13 (Trixie) desktop for 64-bit PCs.
 
-## Editions
+## KIFLA Lite
+LXQt, LightDM, KIFLA dark theme and nebula wallpaper; Firefox ESR, Thunderbird, LibreOffice, VLC, Evince, desktop utilities, and a KIFLA-branded Calamares installer.
 
-### KIFLA OS Micro
+The desktop hub provides launchers for:
+- **KIFLA Cloud:** opens the configured KIFLA workspace in Firefox. Default: https://kifla-test.pages.dev. Change the URL in Settings.
+- **KIFLA Browser:** launches Firefox ESR.
+- **KIFLA Terminal:** launches QTerminal and the normal Linux shell.
+- **KIFLA AI Terminal:** calls an OpenAI-compatible /chat/completions endpoint. Configure base URL and model in Settings. The API key is requested per session and not saved. Responses appear in the terminal-style UI; suggested commands are never auto-executed.
 
-A minimal graphical live preview for older or resource-constrained computers.
+**Account integration status:** Cloud authentication is currently handled by the configured website. Native shared KIFLA-account SSO and first-party AI model routing are not yet connected; those require the KIFLA backend's documented authentication and API contract. Do not enter your KIFLA password as an API key.
 
-- Debian 13 minimal live base
-- Openbox window manager with the KIFLA dark window theme
-- Original KIFLA nebula wallpaper and desktop colors
-- Custom tint2 panel, right-click menu and PCManFM desktop
-- Terminal and file-manager keyboard shortcuts
-- Xorg core, libinput, VMware and VESA drivers
-- NetworkManager command-line tools and Wi-Fi support
-- zram compressed-memory swap (up to 50% of RAM) to help when memory is tight
-- No browser, office suite, audio stack, graphical installer or full desktop settings suite
-
-### KIFLA OS Lite
-
-The standard KIFLA desktop for everyday use, built around LXQt.
-
-- LXQt desktop, LightDM login screen and KIFLA dark theme
-- Original KIFLA wallpaper, installer branding, desktop shortcuts and application defaults
-- Firefox ESR web browser
-- Thunderbird email client
-- LibreOffice Writer, Calc and Impress
-- VLC media player and Evince PDF viewer
-- PCManFM-Qt file manager, GVFS trash and removable-drive support
-- QTerminal, FeatherPad, LXQt Archiver, LXImage-Qt and ScreenGrab
-- PipeWire audio, WirePlumber and graphical volume controls
-- NetworkManager tray applet and Blueman Bluetooth manager
-- CUPS printing, graphical printer setup and Simple Scan
-- Synaptic graphical package manager and GParted partition editor
-- Calamares graphical installer, branded for KIFLA OS
-- Common fonts, language infrastructure and useful command-line tools
-
-The Lite installer is started from the desktop shortcut **Install KIFLA OS**. It can partition and format drives. Test it in a virtual machine with a disposable virtual disk before considering installation on physical hardware, and back up anything important first.
+## KIFLA Micro
+Minimal Openbox/tint2 live desktop for older computers, with zram. No full KIFLA app suite or installer.
 
 ## Live login
+Username: `user`; password: `live`. Change it after installation. Alpha images are for testing.
 
-Debian Live creates a temporary account during boot:
+## Build outputs
+- `KIFLA-OS-Micro-0.3-alpha-amd64.iso`
+- `KIFLA-OS-Lite-0.3-alpha-amd64.iso`
 
-- Username: `user`
-- Password: `live` (for `sudo` and prompts that request the live account password)
+Automated package/file checks do not replace booting the ISO and testing installation in a disposable VM. Back up data before installation.
 
-Change the password after installation. These alpha images are for testing, not production use.
+## VirtualBox
+Micro: 1 CPU, 768 MB–1 GB RAM, 12 GB disk, VMSVGA.
+Lite: 2 CPUs, 4 GB RAM, 32 GB disk, VMSVGA.
 
-## Build and downloads
-
-GitHub Actions builds Micro and Lite in parallel when files under `kifla-os/` or the workflow change on `main`.
-
-The build checks required packages, KIFLA desktop assets, installer branding and key configuration files inside each generated SquashFS. These automated checks do not replace booting the ISO and completing an installation test on real hardware or in a virtual machine.
-
-Each release includes the ISO and a SHA-256 checksum file:
-
-- `KIFLA-OS-Micro-0.2-alpha-amd64.iso`
-- `KIFLA-OS-Lite-0.2-alpha-amd64.iso`
-
-## VirtualBox test settings
-
-### Micro
-- Debian (64-bit), 1 CPU
-- 768 MB to 1 GB RAM
-- 12 GB dynamically allocated disk
-- VMSVGA, 32 MB video memory, 3D acceleration off
-- NAT networking
-
-### Lite
-- Debian (64-bit), 2 CPUs
-- 4 GB RAM recommended
-- 32 GB dynamically allocated disk
-- VMSVGA, 64 MB video memory, 3D acceleration off
-- NAT networking
-
-Boot the ISO as a live system first. Test display, network, sound, file manager, browser, office applications, USB/removable media and shutdown. For the installer test, create a separate disposable virtual disk and verify that the installed system boots before using the ISO on a real computer.
-
-These are experimental alpha images. No physical-hardware compatibility or installation success is claimed until tested.
-
-## Licensing
-
-Original KIFLA OS project files in this repository are provided under the MIT License. This does not relicense Debian, Calamares, Firefox, LXQt, Openbox, Xorg, LibreOffice, or other third-party components; each remains under its respective upstream license.
+Original KIFLA OS files are MIT-licensed. Debian and third-party applications retain their upstream licenses.

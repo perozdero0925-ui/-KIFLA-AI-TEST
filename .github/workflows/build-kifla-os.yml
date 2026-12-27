@@ -56,15 +56,15 @@ jobs:
               case "$KIFLA_VARIANT" in
                 Micro)
                   package_list="/source/config/package-lists/kifla-desktop.list.chroot"
-                  iso_name="KIFLA-OS-Micro-0.2-alpha-amd64.iso"
-                  iso_application="KIFLA OS Micro 0.2 Alpha"
-                  iso_volume="KIFLA_MICRO_0_2"
+                  iso_name="KIFLA-OS-Micro-0.3-alpha-amd64.iso"
+                  iso_application="KIFLA OS Micro 0.3 Alpha"
+                  iso_volume="KIFLA_MICRO_0_3"
                   ;;
                 Lite)
                   package_list="/source/profiles/lite/package-lists/kifla-desktop.list.chroot"
-                  iso_name="KIFLA-OS-Lite-0.2-alpha-amd64.iso"
-                  iso_application="KIFLA OS Lite 0.2 Alpha"
-                  iso_volume="KIFLA_LITE_0_2"
+                  iso_name="KIFLA-OS-Lite-0.3-alpha-amd64.iso"
+                  iso_application="KIFLA OS Lite 0.3 Alpha"
+                  iso_volume="KIFLA_LITE_0_3"
                   ;;
                 *)
                   echo "Unknown KIFLA_VARIANT: $KIFLA_VARIANT" >&2
@@ -84,6 +84,7 @@ jobs:
               cp "$package_list" "$work/config/package-lists/kifla-desktop.list.chroot"
               bash /source/scripts/configure-desktop.sh "$KIFLA_VARIANT" "$work/config/includes.chroot"
               bash /source/scripts/configure-installer.sh "$KIFLA_VARIANT" "$work/config/includes.chroot"
+              if [ "$KIFLA_VARIANT" = "Lite" ]; then bash /source/scripts/install-kifla-apps.sh "$work/config/includes.chroot"; fi
 
               cd "$work"
               lb config \
@@ -161,6 +162,16 @@ jobs:
                   assert_file etc/skel/Desktop/Web\ Browser.desktop
                   assert_file etc/skel/Desktop/File\ Manager.desktop
                   assert_file etc/skel/Desktop/LibreOffice\ Writer.desktop
+                  assert_installed python3-tk
+                  assert_file usr/lib/kifla/kifla-center.py
+                  assert_file usr/share/applications/kifla-center.desktop
+                  assert_file usr/share/applications/kifla-cloud.desktop
+                  assert_file usr/share/applications/kifla-browser.desktop
+                  assert_file usr/share/applications/kifla-terminal.desktop
+                  assert_file usr/share/applications/kifla-ai-terminal.desktop
+                  assert_file etc/skel/Desktop/KIFLA\ OS.desktop
+                  assert_file etc/skel/Desktop/KIFLA\ Cloud.desktop
+                  assert_file etc/skel/Desktop/KIFLA\ AI\ Terminal.desktop
                   ;;
               esac
 
@@ -173,10 +184,10 @@ jobs:
       - name: Upload ISO for release assembly
         uses: actions/upload-artifact@v4
         with:
-          name: KIFLA-OS-${{ matrix.edition }}-0.2-alpha-amd64
+          name: KIFLA-OS-${{ matrix.edition }}-0.3-alpha-amd64
           path: |
-            dist/KIFLA-OS-${{ matrix.edition }}-0.2-alpha-amd64.iso
-            dist/KIFLA-OS-${{ matrix.edition }}-0.2-alpha-amd64.iso.sha256
+            dist/KIFLA-OS-${{ matrix.edition }}-0.3-alpha-amd64.iso
+            dist/KIFLA-OS-${{ matrix.edition }}-0.3-alpha-amd64.iso.sha256
           if-no-files-found: error
           retention-days: 14
 
@@ -191,7 +202,7 @@ jobs:
       - name: Download both ISO artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: KIFLA-OS-*-0.2-alpha-amd64
+          pattern: KIFLA-OS-*-0.3-alpha-amd64
           path: dist
           merge-multiple: true
 
@@ -200,11 +211,11 @@ jobs:
         run: |
           set -Eeuo pipefail
           ls -lh dist/
-          test -s dist/KIFLA-OS-Micro-0.2-alpha-amd64.iso
-          test -s dist/KIFLA-OS-Lite-0.2-alpha-amd64.iso
+          test -s dist/KIFLA-OS-Micro-0.3-alpha-amd64.iso
+          test -s dist/KIFLA-OS-Lite-0.3-alpha-amd64.iso
           cd dist
-          sha256sum -c KIFLA-OS-Micro-0.2-alpha-amd64.iso.sha256
-          sha256sum -c KIFLA-OS-Lite-0.2-alpha-amd64.iso.sha256
+          sha256sum -c KIFLA-OS-Micro-0.3-alpha-amd64.iso.sha256
+          sha256sum -c KIFLA-OS-Lite-0.3-alpha-amd64.iso.sha256
 
       - name: Publish direct ISO files as a GitHub prerelease
         env:
@@ -212,13 +223,13 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          tag="kifla-os-0.2-alpha-build-${GITHUB_RUN_NUMBER}"
+          tag="kifla-os-0.3-alpha-build-${GITHUB_RUN_NUMBER}"
           gh release create "$tag" \
-            dist/KIFLA-OS-Micro-0.2-alpha-amd64.iso \
-            dist/KIFLA-OS-Micro-0.2-alpha-amd64.iso.sha256 \
-            dist/KIFLA-OS-Lite-0.2-alpha-amd64.iso \
-            dist/KIFLA-OS-Lite-0.2-alpha-amd64.iso.sha256 \
+            dist/KIFLA-OS-Micro-0.3-alpha-amd64.iso \
+            dist/KIFLA-OS-Micro-0.3-alpha-amd64.iso.sha256 \
+            dist/KIFLA-OS-Lite-0.3-alpha-amd64.iso \
+            dist/KIFLA-OS-Lite-0.3-alpha-amd64.iso.sha256 \
             --repo "${GITHUB_REPOSITORY}" \
-            --title "KIFLA OS 0.2 Alpha — Build ${GITHUB_RUN_NUMBER}" \
+            --title "KIFLA OS 0.3 Alpha — Build ${GITHUB_RUN_NUMBER}" \
             --notes "Debian 13 live images with original KIFLA branding, dark desktop styling and useful desktop tools. Micro uses Openbox and tint2; Lite uses LXQt with LightDM, removable-media support and utilities. Debian Live's default test account is user with password live. Change or remove the test password before production. Verify each ISO with its accompanying SHA-256 file." \
             --prerelease

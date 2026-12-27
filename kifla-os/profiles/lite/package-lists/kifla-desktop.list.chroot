@@ -66,3 +66,6 @@ ca-certificates
 firmware-iwlwifi
 firmware-realtek
 firmware-amd-graphics
+
+# Native KIFLA desktop hub
+python3-tk
