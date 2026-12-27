@@ -1,64 +1,62 @@
-# KIFLA OS 0.1 Alpha
+# KIFLA OS 0.2 Alpha
 
-KIFLA OS is an experimental, open-source family of lightweight Debian 13 (Trixie) live images for 64-bit PCs.
+KIFLA OS is an experimental desktop operating system built on Debian GNU/Linux 13 (Trixie) for 64-bit PCs. The project keeps a lightweight edition for older machines and adds a full everyday desktop edition.
 
-## Two editions, one base
+## Editions
 
 ### KIFLA OS Micro
 
-A minimal graphical live preview intended for older or resource-constrained computers.
+A minimal graphical live preview for older or resource-constrained computers.
 
 - Debian 13 minimal live base
-- Openbox standalone window manager with the KIFLA dark window theme
-- Original KIFLA wallpaper, desktop colors and right-click menu
-- Custom tint2 panel with file-manager and terminal launchers
-- PCManFM desktop and file manager
-- Shortcuts: Super+T for terminal, Super+E for files, Super+Space for the KIFLA menu
+- Openbox window manager with the KIFLA dark window theme
+- Original KIFLA nebula wallpaper and desktop colors
+- Custom tint2 panel, right-click menu and PCManFM desktop
+- Terminal and file-manager keyboard shortcuts
 - Xorg core, libinput, VMware and VESA drivers
-- Debian Live creates its `user` account at boot and starts Openbox on tty1
-- NetworkManager CLI (nmtui / nmcli) and WPA supplicant
-- Targeted Wi-Fi and AMD graphics firmware
-- No display manager, desktop environment, audio stack, browser, office suite, media player, graphical settings suite or graphical installer
+- NetworkManager command-line tools and Wi-Fi support
+- No browser, office suite, audio stack, graphical installer or full desktop settings suite
 
 ### KIFLA OS Lite
 
-A compact desktop with a normal login screen.
+The standard KIFLA desktop for everyday use, built around LXQt.
 
-- Debian 13 minimal live base
-- LXQt Core desktop with the KIFLA dark panel theme and palette
-- Original KIFLA wallpaper and branded LightDM login background
-- Openbox window styling and KIFLA desktop menu
-- Xorg display stack
-- NetworkManager tray applet
-- PipeWire audio with a graphical volume mixer
-- PCManFM-Qt with GVFS trash and removable-media support
-- QTerminal, FeatherPad, LXQt Archiver, LXImage-Qt, ScreenGrab and QPS task manager
-- Targeted Wi-Fi and AMD graphics firmware
-- No browser, office suite, media player or KDE/GNOME stack
+- LXQt desktop, LightDM login screen and KIFLA dark theme
+- Original KIFLA wallpaper, installer branding, desktop shortcuts and application defaults
+- Firefox ESR web browser
+- Thunderbird email client
+- LibreOffice Writer, Calc and Impress
+- VLC media player and Evince PDF viewer
+- PCManFM-Qt file manager, GVFS trash and removable-drive support
+- QTerminal, FeatherPad, LXQt Archiver, LXImage-Qt and ScreenGrab
+- PipeWire audio, WirePlumber and graphical volume controls
+- NetworkManager tray applet and Blueman Bluetooth manager
+- CUPS printing, graphical printer setup and Simple Scan
+- Synaptic graphical package manager and GParted partition editor
+- Calamares graphical installer, branded for KIFLA OS
+- Common fonts, language infrastructure and useful command-line tools
+
+The Lite installer is started from the desktop shortcut **Install KIFLA OS**. It can partition and format drives. Test it in a virtual machine with a disposable virtual disk before considering installation on physical hardware, and back up anything important first.
 
 ## Live login
 
-Debian Live creates its default account during boot. The live session uses:
+Debian Live creates a temporary account during boot:
 
 - Username: `user`
-- Password: `live` (for `sudo` or any prompt that requests a password)
+- Password: `live` (for `sudo` and prompts that request the live account password)
 
-Both editions include `user-setup` explicitly because this build disables APT recommends, while `live-config` needs it to create the account. Micro starts its Openbox session from tty1; Lite uses LightDM to start the LXQt desktop.
-
-Both editions use APT recommends disabled and are live-preview images. They do not include an installer yet.
+Change the password after installation. These alpha images are for testing, not production use.
 
 ## Build and downloads
 
-GitHub Actions builds both editions in parallel whenever files under `kifla-os/` or the workflow change on `main`.
+GitHub Actions builds Micro and Lite in parallel when files under `kifla-os/` or the workflow change on `main`.
 
-The build checks required packages, KIFLA desktop assets and key configuration files inside each generated SquashFS before publishing the ISOs. These automated checks do not replace a real hardware/VM boot test.
+The build checks required packages, KIFLA desktop assets, installer branding and key configuration files inside each generated SquashFS. These automated checks do not replace booting the ISO and completing an installation test on real hardware or in a virtual machine.
 
-Artifacts:
+Each release includes the ISO and a SHA-256 checksum file:
 
-- `KIFLA-OS-Micro-0.1-alpha-amd64` — `KIFLA-OS-Micro-0.1-alpha-amd64.iso`
-- `KIFLA-OS-Lite-0.1-alpha-amd64` — `KIFLA-OS-Lite-0.1-alpha-amd64.iso`
-
-Each artifact also contains a SHA-256 checksum file. GitHub Actions artifacts are temporary and retained for 14 days; prereleases contain direct ISO assets.
+- `KIFLA-OS-Micro-0.2-alpha-amd64.iso`
+- `KIFLA-OS-Lite-0.2-alpha-amd64.iso`
 
 ## VirtualBox test settings
 
@@ -70,14 +68,16 @@ Each artifact also contains a SHA-256 checksum file. GitHub Actions artifacts ar
 - NAT networking
 
 ### Lite
-- Debian (64-bit), 1 CPU
-- 1.5 GB to 2 GB RAM
-- 16 GB dynamically allocated disk
+- Debian (64-bit), 2 CPUs
+- 4 GB RAM recommended
+- 32 GB dynamically allocated disk
 - VMSVGA, 64 MB video memory, 3D acceleration off
 - NAT networking
 
-Boot each ISO as a live system first. Test display, network, file manager, terminal, audio (Lite only) and shutdown. Memory and ISO-size goals are not benchmarks; measure them after successful boot. Use disposable virtual disks. These alpha images are experimental and not intended for production systems.
+Boot the ISO as a live system first. Test display, network, sound, file manager, browser, office applications, USB/removable media and shutdown. For the installer test, create a separate disposable virtual disk and verify that the installed system boots before using the ISO on a real computer.
+
+These are experimental alpha images. No physical-hardware compatibility or installation success is claimed until tested.
 
 ## Licensing
 
-Original KIFLA OS project files in this repository are provided under the MIT License. This does not relicense Debian, Linux, LXQt, Openbox, Xorg, or third-party components; each remains under its respective upstream license.
+Original KIFLA OS project files in this repository are provided under the MIT License. This does not relicense Debian, Calamares, Firefox, LXQt, Openbox, Xorg, LibreOffice, or other third-party components; each remains under its respective upstream license.

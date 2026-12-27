@@ -1,5 +1,5 @@
-# KIFLA OS Lite: compact graphical desktop
-# Explicit because this build disables APT recommends.
+# KIFLA OS Lite: the standard everyday desktop edition.
+# Explicit package selection is used because APT recommends are disabled.
 user-setup
 lxqt-core
 lxqt-themes
@@ -9,6 +9,11 @@ lightdm-gtk-greeter
 xserver-xorg
 dbus-x11
 fonts-dejavu-core
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-liberation
+fonts-crosextra-carlito
+fonts-crosextra-caladea
 adwaita-icon-theme
 network-manager
 network-manager-gnome
@@ -26,6 +31,35 @@ pavucontrol-qt
 screengrab
 lximage-qt
 qps
+# Web, email and office
+firefox-esr
+thunderbird
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-gtk3
+# Media and documents
+vlc
+evince
+gstreamer1.0-libav
+# Devices and system tools
+blueman
+cups
+system-config-printer
+simple-scan
+gparted
+synaptic
+# Graphical installation from the live session
+calamares
+calamares-settings-debian
+# Everyday command-line tools
+curl
+wget
+git
+htop
+unzip
+zip
+locales
 sudo
 ca-certificates
 firmware-iwlwifi

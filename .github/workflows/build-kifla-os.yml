@@ -49,15 +49,15 @@ jobs:
               case "$KIFLA_VARIANT" in
                 Micro)
                   package_list="/source/config/package-lists/kifla-desktop.list.chroot"
-                  iso_name="KIFLA-OS-Micro-0.1-alpha-amd64.iso"
-                  iso_application="KIFLA OS Micro 0.1 Alpha"
-                  iso_volume="KIFLA_MICRO_0_1"
+                  iso_name="KIFLA-OS-Micro-0.2-alpha-amd64.iso"
+                  iso_application="KIFLA OS Micro 0.2 Alpha"
+                  iso_volume="KIFLA_MICRO_0_2"
                   ;;
                 Lite)
                   package_list="/source/profiles/lite/package-lists/kifla-desktop.list.chroot"
-                  iso_name="KIFLA-OS-Lite-0.1-alpha-amd64.iso"
-                  iso_application="KIFLA OS Lite 0.1 Alpha"
-                  iso_volume="KIFLA_LITE_0_1"
+                  iso_name="KIFLA-OS-Lite-0.2-alpha-amd64.iso"
+                  iso_application="KIFLA OS Lite 0.2 Alpha"
+                  iso_volume="KIFLA_LITE_0_2"
                   ;;
                 *)
                   echo "Unknown KIFLA_VARIANT: $KIFLA_VARIANT" >&2
@@ -76,6 +76,7 @@ jobs:
               mkdir -p "$work/config/package-lists"
               cp "$package_list" "$work/config/package-lists/kifla-desktop.list.chroot"
               bash /source/scripts/configure-desktop.sh "$KIFLA_VARIANT" "$work/config/includes.chroot"
+              bash /source/scripts/configure-installer.sh "$KIFLA_VARIANT" "$work/config/includes.chroot"
 
               cd "$work"
               lb config \
@@ -133,12 +134,16 @@ jobs:
                   assert_file etc/skel/.config/pcmanfm/kifla/desktop-items-0.conf
                   ;;
                 Lite)
-                  for package in lxqt-core lxqt-themes lightdm lightdm-gtk-greeter pcmanfm-qt gvfs-backends gvfs-fuse udisks2 pavucontrol-qt screengrab lximage-qt qps; do
+                  for package in lxqt-core lxqt-themes lightdm lightdm-gtk-greeter pcmanfm-qt gvfs-backends gvfs-fuse udisks2 pavucontrol-qt screengrab lximage-qt qps firefox-esr thunderbird libreoffice-writer libreoffice-calc libreoffice-impress vlc evince blueman cups system-config-printer simple-scan gparted synaptic calamares calamares-settings-debian; do
                     assert_installed "$package"
                   done
                   assert_file usr/share/lxqt/themes/KIFLA/lxqt-panel.qss
                   assert_file etc/lightdm/lightdm-gtk-greeter.conf
                   assert_file usr/lib/kifla/set-wallpaper
+                  assert_file etc/calamares/branding/debian/branding.desc
+                  assert_file usr/share/applications/calamares-install-debian.desktop
+                  assert_file usr/share/icons/hicolor/512x512/apps/kifla-installer.png
+                  assert_file etc/skel/Desktop/Install\ KIFLA\ OS.desktop
                   ;;
               esac
 
@@ -151,10 +156,10 @@ jobs:
       - name: Upload ISO for release assembly
         uses: actions/upload-artifact@v4
         with:
-          name: KIFLA-OS-${{ matrix.edition }}-0.1-alpha-amd64
+          name: KIFLA-OS-${{ matrix.edition }}-0.2-alpha-amd64
           path: |
-            dist/KIFLA-OS-${{ matrix.edition }}-0.1-alpha-amd64.iso
-            dist/KIFLA-OS-${{ matrix.edition }}-0.1-alpha-amd64.iso.sha256
+            dist/KIFLA-OS-${{ matrix.edition }}-0.2-alpha-amd64.iso
+            dist/KIFLA-OS-${{ matrix.edition }}-0.2-alpha-amd64.iso.sha256
           if-no-files-found: error
           retention-days: 14
 
@@ -169,7 +174,7 @@ jobs:
       - name: Download both ISO artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: KIFLA-OS-*-0.1-alpha-amd64
+          pattern: KIFLA-OS-*-0.2-alpha-amd64
           path: dist
           merge-multiple: true
 
@@ -178,11 +183,11 @@ jobs:
         run: |
           set -Eeuo pipefail
           ls -lh dist/
-          test -s dist/KIFLA-OS-Micro-0.1-alpha-amd64.iso
-          test -s dist/KIFLA-OS-Lite-0.1-alpha-amd64.iso
+          test -s dist/KIFLA-OS-Micro-0.2-alpha-amd64.iso
+          test -s dist/KIFLA-OS-Lite-0.2-alpha-amd64.iso
           cd dist
-          sha256sum -c KIFLA-OS-Micro-0.1-alpha-amd64.iso.sha256
-          sha256sum -c KIFLA-OS-Lite-0.1-alpha-amd64.iso.sha256
+          sha256sum -c KIFLA-OS-Micro-0.2-alpha-amd64.iso.sha256
+          sha256sum -c KIFLA-OS-Lite-0.2-alpha-amd64.iso.sha256
 
       - name: Publish direct ISO files as a GitHub prerelease
         env:
@@ -190,13 +195,13 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          tag="kifla-os-0.1-alpha-build-${GITHUB_RUN_NUMBER}"
+          tag="kifla-os-0.2-alpha-build-${GITHUB_RUN_NUMBER}"
           gh release create "$tag" \
-            dist/KIFLA-OS-Micro-0.1-alpha-amd64.iso \
-            dist/KIFLA-OS-Micro-0.1-alpha-amd64.iso.sha256 \
-            dist/KIFLA-OS-Lite-0.1-alpha-amd64.iso \
-            dist/KIFLA-OS-Lite-0.1-alpha-amd64.iso.sha256 \
+            dist/KIFLA-OS-Micro-0.2-alpha-amd64.iso \
+            dist/KIFLA-OS-Micro-0.2-alpha-amd64.iso.sha256 \
+            dist/KIFLA-OS-Lite-0.2-alpha-amd64.iso \
+            dist/KIFLA-OS-Lite-0.2-alpha-amd64.iso.sha256 \
             --repo "${GITHUB_REPOSITORY}" \
-            --title "KIFLA OS 0.1 Alpha — Build ${GITHUB_RUN_NUMBER}" \
+            --title "KIFLA OS 0.2 Alpha — Build ${GITHUB_RUN_NUMBER}" \
             --notes "Debian 13 live images with original KIFLA branding, dark desktop styling and useful desktop tools. Micro uses Openbox and tint2; Lite uses LXQt with LightDM, removable-media support and utilities. Debian Live's default test account is user with password live. Change or remove the test password before production. Verify each ISO with its accompanying SHA-256 file." \
             --prerelease
