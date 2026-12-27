@@ -17,6 +17,9 @@ class App:
         self.c=config(); self.root=tk.Tk(); self.root.title("KIFLA OS"); self.root.geometry("900x600"); self.root.configure(bg="#081321")
         self.fg="#e8f4ff"; self.muted="#91a9c0"; self.cyan="#55dce9"
         if mode=="ai": self.ai()
+        elif mode=="cloud": self.root.after(100,lambda:(self.cloud(),self.root.destroy()))
+        elif mode=="browser": self.root.after(100,lambda:(self.launch("firefox-esr"),self.root.destroy()))
+        elif mode=="terminal": self.root.after(100,lambda:(self.launch("qterminal"),self.root.destroy()))
         else: self.home()
     def btn(self,p,t,fn): return tk.Button(p,text=t,command=fn,bg="#173b55",fg=self.fg,activebackground="#20536b",relief="flat",bd=0,padx=15,pady=10,cursor="hand2")
     def home(self):
