@@ -85,7 +85,8 @@ jobs:
             /tmp/debian-live-13.8.0-amd64-lxde.iso \
             "$GITHUB_WORKSPACE/dist/KIFLA-OS-1.0-amd64.iso"
           test -s dist/KIFLA-OS-1.0-amd64.iso
-          sha256sum dist/KIFLA-OS-1.0-amd64.iso | tee dist/KIFLA-OS-1.0-amd64.iso.sha256
+          sudo chown "$USER:$USER" dist/KIFLA-OS-1.0-amd64.iso dist/KIFLA-OS-1.0-amd64.iso.sha256
+          (cd dist && sha256sum --check KIFLA-OS-1.0-amd64.iso.sha256)
           ls -lh dist/KIFLA-OS-1.0-amd64.iso*
           df -h /
 
