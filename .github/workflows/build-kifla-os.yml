@@ -32,6 +32,13 @@ jobs:
       - name: Prepare artifact directory
         run: mkdir -p dist
 
+      - name: Validate KIFLA build scripts
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash -n kifla-os/scripts/configure-desktop.sh
+          bash -n kifla-os/scripts/configure-installer.sh
+
       - name: Build Debian 13 live ISO
         shell: bash
         env:
@@ -127,11 +134,14 @@ jobs:
 
               case "$KIFLA_VARIANT" in
                 Micro)
-                  for package in openbox xinit xserver-xorg-core tint2 pcmanfm dbus-x11; do
+                  for package in openbox xinit xserver-xorg-core tint2 pcmanfm dbus-x11 zram-tools; do
                     assert_installed "$package"
                   done
                   assert_file etc/skel/.config/tint2/kifla.tint2rc
                   assert_file etc/skel/.config/pcmanfm/kifla/desktop-items-0.conf
+                  assert_file etc/default/zramswap
+                  assert_file usr/lib/systemd/system/zramswap.service
+                  assert_file etc/systemd/system/multi-user.target.wants/zramswap.service
                   ;;
                 Lite)
                   for package in lxqt-core lxqt-themes lightdm lightdm-gtk-greeter pcmanfm-qt gvfs-backends gvfs-fuse udisks2 pavucontrol-qt screengrab lximage-qt qps firefox-esr thunderbird libreoffice-writer libreoffice-calc libreoffice-impress vlc evince blueman cups system-config-printer simple-scan gparted synaptic calamares calamares-settings-debian; do

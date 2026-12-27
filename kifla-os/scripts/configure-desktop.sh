@@ -20,6 +20,17 @@ put() {
   chmod "$mode" "${dest}/${rel}"
 }
 
+# Give the low-memory Micro edition compressed swap without reserving RAM up front.
+if [ "$variant" = "Micro" ]; then
+  put etc/default/zramswap 0644 <<'EOF'
+PERCENT=50
+PRIORITY=100
+EOF
+  mkdir -p "${dest}/etc/systemd/system/multi-user.target.wants"
+  ln -sfn /usr/lib/systemd/system/zramswap.service \
+    "${dest}/etc/systemd/system/multi-user.target.wants/zramswap.service"
+fi
+
 install -D -m 0644 "${source_dir}/branding/kifla-nebula.svg" "${wallpaper_dir}/kifla-nebula.svg"
 rsvg-convert --width=1920 --height=1080 "${wallpaper_dir}/kifla-nebula.svg" > "$wallpaper"
 test -s "$wallpaper"

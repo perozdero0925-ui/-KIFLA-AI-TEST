@@ -12,6 +12,7 @@ xserver-xorg-input-libinput
 xserver-xorg-video-vmware
 xserver-xorg-video-vesa
 network-manager
+zram-tools
 wpasupplicant
 sudo
 ca-certificates

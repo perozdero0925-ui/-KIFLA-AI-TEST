@@ -15,6 +15,7 @@ A minimal graphical live preview for older or resource-constrained computers.
 - Terminal and file-manager keyboard shortcuts
 - Xorg core, libinput, VMware and VESA drivers
 - NetworkManager command-line tools and Wi-Fi support
+- zram compressed-memory swap (up to 50% of RAM) to help when memory is tight
 - No browser, office suite, audio stack, graphical installer or full desktop settings suite
 
 ### KIFLA OS Lite
