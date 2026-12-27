@@ -143,7 +143,14 @@ jobs:
                   assert_file etc/calamares/branding/debian/branding.desc
                   assert_file usr/share/applications/calamares-install-debian.desktop
                   assert_file usr/share/icons/hicolor/512x512/apps/kifla-installer.png
+                  assert_file usr/bin/calamares-install-debian
+                  assert_file usr/bin/xhost
+                  assert_file usr/share/applications/calamares-install-debian.desktop
+                  assert_file etc/calamares/settings.conf
                   assert_file etc/skel/Desktop/Install\ KIFLA\ OS.desktop
+                  assert_file etc/skel/Desktop/Web\ Browser.desktop
+                  assert_file etc/skel/Desktop/File\ Manager.desktop
+                  assert_file etc/skel/Desktop/LibreOffice\ Writer.desktop
                   ;;
               esac
 

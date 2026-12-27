@@ -52,6 +52,7 @@ synaptic
 # Graphical installation from the live session
 calamares
 calamares-settings-debian
+x11-xserver-utils
 # Everyday command-line tools
 curl
 wget
