@@ -57,8 +57,10 @@ jobs:
           set -Eeuo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            xorriso squashfs-tools syslinux-common python3 coreutils curl ca-certificates
-          test -f /usr/lib/ISOLINUX/isohdpfx.bin
+            xorriso squashfs-tools syslinux-common isolinux python3 coreutils curl ca-certificates
+          ISOHDPFX_BIN="$(find /usr/lib -type f -name isohdpfx.bin -print -quit)"
+          test -n "$ISOHDPFX_BIN"
+          echo "Using isohybrid MBR: $ISOHDPFX_BIN"
           df -h /
 
       - name: Download and verify official Debian 13.8 LXDE base ISO
@@ -77,7 +79,7 @@ jobs:
           set -Eeuo pipefail
           mkdir -p dist
           sudo cp /etc/resolv.conf /tmp/kifla-resolv.conf
-          sudo env PRUNE_PACKAGES=1 WORK_DIR=/tmp/kifla-os-1.0-work \
+          sudo env PRUNE_PACKAGES=1 WORK_DIR=/tmp/kifla-os-1.0-work ISOHDPFX_BIN="$ISOHDPFX_BIN" \
             bash "$SOURCE_DIR/scripts/remaster-live.sh" \
             /tmp/debian-live-13.8.0-amd64-lxde.iso \
             "$GITHUB_WORKSPACE/dist/KIFLA-OS-1.0-amd64.iso"
