@@ -16,12 +16,24 @@ class App:
     def __init__(self,mode):
         self.c=config(); self.root=tk.Tk(); self.root.title("KIFLA OS"); self.root.geometry("900x600"); self.root.configure(bg="#081321")
         self.fg="#e8f4ff"; self.muted="#91a9c0"; self.cyan="#55dce9"
+        self.root.after(20, self.fade_in)
         if mode=="ai": self.ai()
         elif mode=="cloud": self.root.after(100,lambda:(self.cloud(),self.root.destroy()))
         elif mode=="browser": self.root.after(100,lambda:(self.launch("firefox-esr"),self.root.destroy()))
         elif mode=="terminal": self.root.after(100,lambda:(self.launch("qterminal"),self.root.destroy()))
         else: self.home()
-    def btn(self,p,t,fn): return tk.Button(p,text=t,command=fn,bg="#173b55",fg=self.fg,activebackground="#20536b",relief="flat",bd=0,padx=15,pady=10,cursor="hand2")
+    def fade_in(self, step=0):
+        # A gentle window fade; fall back cleanly if the window manager lacks alpha support.
+        try:
+            self.root.attributes("-alpha", min(1.0, 0.15 + step * 0.085))
+            if step < 10: self.root.after(22, lambda: self.fade_in(step + 1))
+        except tk.TclError:
+            pass
+    def btn(self,p,t,fn):
+        b=tk.Button(p,text=t,command=fn,bg="#173b55",fg=self.fg,activebackground="#20536b",activeforeground="#ffffff",relief="flat",bd=0,padx=15,pady=10,cursor="hand2")
+        b.bind("<Enter>",lambda _e:b.configure(bg="#21617a",fg="#ffffff"))
+        b.bind("<Leave>",lambda _e:b.configure(bg="#173b55",fg=self.fg))
+        return b
     def home(self):
         f=tk.Frame(self.root,bg="#081321",padx=34,pady=30); f.pack(fill="both",expand=True)
         tk.Label(f,text="KIFLA",font=("DejaVu Sans",30,"bold"),fg=self.cyan,bg="#081321").pack(anchor="w")
@@ -29,12 +41,22 @@ class App:
         tk.Label(f,text="Welcome to KIFLA OS",font=("DejaVu Sans",22,"bold"),fg=self.fg,bg="#081321").pack(anchor="w")
         g=tk.Frame(f,bg="#081321"); g.pack(fill="both",expand=True,pady=20)
         cards=[("KIFLA CLOUD","Open your KIFLA workspace",self.cloud),("KIFLA BROWSER","Browse with Firefox ESR",lambda:self.launch("firefox-esr")),("KIFLA TERMINAL","Open the Linux terminal",lambda:self.launch("qterminal")),("KIFLA AI TERMINAL","AI assistant with command suggestions",lambda:self.launch("/usr/bin/python3","/usr/lib/kifla/kifla-center.py","ai"))]
+        self.cards=[]
         for i,(name,desc,fn) in enumerate(cards):
-            c=tk.Frame(g,bg="#102238",padx=18,pady=18); c.grid(row=i//2,column=i%2,sticky="nsew",padx=7,pady=7)
+            c=tk.Frame(g,bg="#102238",padx=18,pady=18,highlightthickness=1,highlightbackground="#1d3d56"); c.grid(row=i//2,column=i%2,sticky="nsew",padx=7,pady=7)
+            c.grid_remove(); self.cards.append(c)
+            self.root.after(130 + i*115, lambda card=c: self.reveal_card(card))
             tk.Label(c,text=name,font=("DejaVu Sans",13,"bold"),fg=self.cyan,bg="#102238").pack(anchor="w")
             tk.Label(c,text=desc,fg=self.muted,bg="#102238").pack(anchor="w",pady=12); self.btn(c,"OPEN  →",fn).pack(anchor="w")
         g.columnconfigure(0,weight=1);g.columnconfigure(1,weight=1);g.rowconfigure(0,weight=1);g.rowconfigure(1,weight=1)
         self.btn(f,"SETTINGS",self.settings).pack(anchor="e")
+        self.root.after(120, lambda: self.reveal_card(f, first=True))
+    def reveal_card(self, card, first=False):
+        if first:
+            # Header container is already visible; fade-in handles the main entrance.
+            return
+        try: card.grid()
+        except tk.TclError: pass
     def launch(self,*a):
         try: subprocess.Popen(a,start_new_session=True)
         except FileNotFoundError: messagebox.showerror("KIFLA OS","Missing application: "+a[0])
