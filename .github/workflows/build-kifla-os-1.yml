@@ -1,0 +1,140 @@
+name: Build KIFLA OS 1.0 ISO
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "KIFLA-OS-1.0-Source.zip"
+      - ".github/workflows/build-kifla-os-1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kifla-os-1-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build KIFLA OS 1.0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract and validate source archive
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test -s KIFLA-OS-1.0-Source.zip
+          mkdir -p source dist
+          unzip -q KIFLA-OS-1.0-Source.zip -d source
+          PROJECT_DIR="$(find source -type f -name remaster-live.sh -printf '%h\n' | sed 's#/scripts$##' | head -n1)"
+          test -n "$PROJECT_DIR"
+          test -s "$PROJECT_DIR/scripts/apply-rootfs.sh"
+          test -s "$PROJECT_DIR/scripts/prune-rootfs.sh"
+          test -s "$PROJECT_DIR/rootfs/opt/kifla-os/kifla_osd.py"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Source root: $PROJECT_DIR"
+          find "$PROJECT_DIR" -type f | wc -l
+
+      - name: Run source tests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 -m unittest discover -s "$PROJECT_DIR/tests" -v
+
+      - name: Install ISO build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xorriso squashfs-tools syslinux-common python3 coreutils \
+            zstd wget ca-certificates
+
+      - name: Download official Debian 13.8 LXDE live image
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          BASE="$RUNNER_TEMP/debian-live-13.8.0-amd64-lxde.iso"
+          URL="https://cdimage.debian.org/cdimage/release/13.8.0-live/amd64/iso-hybrid/debian-live-13.8.0-amd64-lxde.iso"
+          wget --https-only --tries=5 --timeout=60 --continue -O "$BASE" "$URL"
+          echo "5a46469506fcda6e992585fccf40383f25719f6a9d89264338d5e48f80bdf1b5  $BASE" | sha256sum -c -
+          echo "BASE_ISO=$BASE" >> "$GITHUB_ENV"
+
+      - name: Build KIFLA OS 1.0
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          chmod +x "$PROJECT_DIR"/scripts/*.sh
+          sudo env KEEP_WORK=0 bash "$PROJECT_DIR/scripts/remaster-live.sh" \
+            "$BASE_ISO" "$GITHUB_WORKSPACE/dist/KIFLA-OS-1.0-amd64.iso"
+          test -s dist/KIFLA-OS-1.0-amd64.iso
+          xorriso -indev dist/KIFLA-OS-1.0-amd64.iso -report_el_torito as_mkisofs
+          sha256sum dist/KIFLA-OS-1.0-amd64.iso | tee dist/KIFLA-OS-1.0-amd64.iso.sha256
+          ls -lh dist/KIFLA-OS-1.0-amd64.iso
+
+      - name: Split ISO into GitHub-release-safe parts
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cd dist
+          split -b 1800M --numeric-suffixes=1 --suffix-length=3 \
+            KIFLA-OS-1.0-amd64.iso KIFLA-OS-1.0-amd64.iso.part-
+          cat > Reassemble-KIFLA-OS.py <<'PY'
+          from pathlib import Path
+          import hashlib
+          base = Path(__file__).resolve().parent
+          parts = sorted(base.glob("KIFLA-OS-1.0-amd64.iso.part-*"))
+          if not parts:
+              raise SystemExit("No ISO parts found.")
+          output = base / "KIFLA-OS-1.0-amd64.iso"
+          h = hashlib.sha256()
+          with output.open("wb") as out:
+              for part in parts:
+                  print(f"Adding {part.name} ({part.stat().st_size:,} bytes)")
+                  with part.open("rb") as src:
+                      while chunk := src.read(8 * 1024 * 1024):
+                          out.write(chunk)
+                          h.update(chunk)
+          actual = h.hexdigest()
+          checksum_file = base / "KIFLA-OS-1.0-amd64.iso.sha256"
+          expected = checksum_file.read_text().split()[0]
+          if actual != expected:
+              output.unlink(missing_ok=True)
+              raise SystemExit(f"Checksum mismatch: expected {expected}, got {actual}")
+          print(f"Verified {output.name}: {actual}")
+          PY
+          sha256sum KIFLA-OS-1.0-amd64.iso.part-* > KIFLA-OS-1.0-parts.sha256
+          ls -lh
+
+      - name: Upload ISO and parts as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KIFLA-OS-1.0-amd64
+          path: |
+            dist/KIFLA-OS-1.0-amd64.iso
+            dist/KIFLA-OS-1.0-amd64.iso.sha256
+            dist/KIFLA-OS-1.0-amd64.iso.part-*
+            dist/KIFLA-OS-1.0-parts.sha256
+            dist/Reassemble-KIFLA-OS.py
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Publish downloadable ISO parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          TAG="kifla-os-1.0-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" dist/KIFLA-OS-1.0-amd64.iso.part-* \
+            dist/KIFLA-OS-1.0-amd64.iso.sha256 \
+            dist/KIFLA-OS-1.0-parts.sha256 \
+            dist/Reassemble-KIFLA-OS.py \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "KIFLA OS 1.0 — Build ${GITHUB_RUN_NUMBER}" \
+            --notes "KIFLA OS 1.0 bootable hybrid ISO. Download every .iso.part file, the whole-ISO SHA256 file, and Reassemble-KIFLA-OS.py into the same folder. Run: python3 Reassemble-KIFLA-OS.py. The script verifies the final ISO checksum. Source: repository KIFLA-OS-1.0-Source.zip." \
+            --prerelease
