@@ -50,7 +50,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            xorriso squashfs-tools syslinux-common python3 coreutils \
+            xorriso squashfs-tools syslinux-common syslinux-utils isolinux python3 coreutils \
             zstd wget ca-certificates
 
       - name: Download official Debian 13.8 LXDE live image
